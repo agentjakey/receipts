@@ -104,7 +104,7 @@ Your token stays in `gh`; this project never reads it.
    npm run preview     # http://localhost:4173
    ```
 
-   ![collect and build in a terminal](docs/img/step-local-build.png)
+   ![collect and build in a terminal](docs/img/step-local-build.webp)
 
 4. **Publish the built folder.** Only `dist/` leaves your machine. With Cloudflare
    Pages (free, works with private repos):

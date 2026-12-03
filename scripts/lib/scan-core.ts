@@ -26,6 +26,9 @@ export interface DenyOptions {
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** Repo names GitHub itself gives meaning to. They say nothing about a private repo, and
+ *  `.github` is also a folder in every project, so they never go on the list as names. */
+const GITHUB_SPECIAL = new Set(['.github', '.github-private', 'docs', 'website']);
 
 export function buildDenylist(rawDir: string, opt: DenyOptions): DenyEntry[] {
   const out: DenyEntry[] = [];
@@ -53,14 +56,15 @@ export function buildDenylist(rawDir: string, opt: DenyOptions): DenyEntry[] {
     const name: string = r.name ?? r.nameWithOwner.split('/')[1];
     add('repo', r.nameWithOwner);
     const aliasSlug = r.how === 'alias' && aliasNorm.has(norm(name));
-    if (!publicNames.has(name) && !generic.has(name.toLowerCase()) && name.length >= 3 && !aliasSlug) add('name', name);
+    if (!publicNames.has(name) && !generic.has(name.toLowerCase()) && !GITHUB_SPECIAL.has(name.toLowerCase()) && name.length >= 3 && !aliasSlug) add('name', name);
     const n = norm(name);
     if (r.how !== 'alias' && n.length >= 8 && !generic.has(name.toLowerCase()) && !allowNorm.has(n) && ![...publicNames].some((p) => norm(p) === n)) add('normalized', n);
     const readme = path.join(rawDir, 'readme', `${r.nameWithOwner.replace(/[^A-Za-z0-9._-]/g, '__')}.json`);
     if (fs.existsSync(readme)) {
       const text: string = readJson(readme).text ?? '';
       const h = text.match(/^#\s+(.+)$/m)?.[1]?.replace(/[*_`[\]]/g, '').trim();
-      if (h && h.length >= 8 && !generic.has(h.toLowerCase()) && !aliasNorm.has(norm(h)) && !allowNorm.has(norm(h))) add('readme', h);
+      // A title that is also a public repo's name is public already.
+      if (h && h.length >= 8 && !generic.has(h.toLowerCase()) && !aliasNorm.has(norm(h)) && !allowNorm.has(norm(h)) && ![...publicNames].some((p) => norm(p) === norm(h))) add('readme', h);
     }
   }
   const owners = new Set(repos.map((r) => r.owner.login as string));
