@@ -42,6 +42,7 @@ function gh(args: string[], allowFail = false): string | null {
 /** A failure category that names nothing: safe for a public log. */
 function errorKind(msg: string): string {
   if (/rate limit|secondary/i.test(msg)) return 'API rate limit reached. The workflow token allows about 1,000 requests an hour; wait an hour, or add a WRAPPED_TOKEN secret (5,000 an hour)';
+  if (/not accessible by integration|FORBIDDEN/i.test(msg)) return "forbidden, this token isn't allowed to read something collect asked for";
   const status = /HTTP (\d{3})/.exec(msg)?.[1];
   if (status === '401') return 'HTTP 401, the token was rejected';
   if (status) return `HTTP ${status}`;
@@ -154,9 +155,9 @@ async function main() {
   const login = config.user.login;
   if (!login || /^your-/.test(login)) fail('Set user.login in wrapped.config.ts to your GitHub username first.');
   const me = tokenLogin();
-  const owner = !!me && me.toLowerCase() === login.toLowerCase() && config.privacyMode !== 'public-only';
-  const mode = owner ? 'owner' : 'public';
-  if (owner) warnScopes();
+  const ownerMode = !!me && me.toLowerCase() === login.toLowerCase() && config.privacyMode !== 'public-only';
+  const mode = ownerMode ? 'owner' : 'public';
+  if (ownerMode) warnScopes();
   fs.mkdirSync(RAW, { recursive: true });
   // A cache from the other mode would mix private and public lists: start over instead.
   const prev = fs.existsSync(path.join(RAW, 'meta.json')) ? JSON.parse(fs.readFileSync(path.join(RAW, 'meta.json'), 'utf8')) : null;
@@ -181,13 +182,13 @@ async function main() {
     cached(`contrib-month/${mm}.json`, () => gql(Q_CONTRIB, { login, from: start, to: end }));
   }
 
-  const viewer = owner
+  const viewer = ownerMode
     ? cached('repos-viewer.json', () => paginate(Q_VIEWER_REPOS, {}, (d) => d.viewer.repositories))
     : cached('repos-user.json', () => paginate(Q_USER_REPOS, { login }, (d) => d?.user?.repositories));
-  const contributed = owner
+  const contributed = ownerMode
     ? cached('repos-contributed.json', () => paginate(Q_CONTRIBUTED, {}, (d) => d.viewer.repositoriesContributedTo))
     : cached('repos-user-contributed.json', () => paginate(Q_USER_CONTRIBUTED, { login }, (d) => d?.user?.repositoriesContributedTo));
-  const orgs: string[] = owner ? cached('orgs.json', () => JSON.parse(gh(['api', 'user/orgs'])!).map((o: any) => o.login)) : [];
+  const orgs: string[] = ownerMode ? cached('orgs.json', () => JSON.parse(gh(['api', 'user/orgs'])!).map((o: any) => o.login)) : [];
   const orgRepos: any[] = [];
   for (const org of [...new Set([...orgs, ...config.extraOrgs])]) {
     const r = cached(`repos-org/${repoFile(org)}.json`, () => paginate(Q_ORG_REPOS, { org }, (d) => d?.organization?.repositories));
@@ -197,7 +198,7 @@ async function main() {
   const all = new Map<string, any>();
   for (const r of [...viewer.nodes, ...contributed.nodes, ...orgRepos]) {
     if (!r || all.has(r.nameWithOwner)) continue;
-    if (!owner && r.isPrivate) continue; // public mode never stores a private repo
+    if (!ownerMode && r.isPrivate) continue; // public mode never stores a private repo
     all.set(r.nameWithOwner, r);
   }
   const cc = contrib.user.contributionsCollection;
@@ -208,7 +209,7 @@ async function main() {
   for (const n of [...named].filter((n) => !all.has(n))) {
     const [owner, name] = n.split('/');
     const d = cached(`repos-extra/${repoFile(n)}.json`, () => gql(`query($owner:String!,$name:String!){ repository(owner:$owner,name:$name){ ${REPO_FIELDS} } }`, { owner: owner!, name: name! }, true));
-    if (d?.repository && (owner || !d.repository.isPrivate)) all.set(n, d.repository);
+    if (d?.repository && (ownerMode || !d.repository.isPrivate)) all.set(n, d.repository);
   }
   cached('repos-all.json', () => [...all.values()]);
 
@@ -240,14 +241,14 @@ async function main() {
       });
     }
     // READMEs only feed the privacy scan's list of private names; public mode has none.
-    if (owner) cached(`readme/${repoFile(r.nameWithOwner)}.json`, () => {
+    if (ownerMode) cached(`readme/${repoFile(r.nameWithOwner)}.json`, () => {
       const out = gh(['api', `repos/${owner}/${name}/readme`, '-H', 'Accept: application/vnd.github.raw'], true);
       return { text: out ? out.slice(0, 6000) : null };
     });
     // Star lists feed one published count that no slide shows yet. Owner mode only: in
     // public mode (often the workflow token, about 1,000 requests an hour) they'd cost the
     // most and store other people's logins for nothing.
-    if (owner && r.owner.login === login && r.stargazerCount > 0 && !r.isFork) {
+    if (ownerMode && r.owner.login === login && r.stargazerCount > 0 && !r.isFork) {
       // Newest first, stopping at the start of the window: popular repos have far more
       // stars than the year needs, and only this year's count.
       cached(`stars/${repoFile(r.nameWithOwner)}.json`, () => {
