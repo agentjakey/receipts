@@ -1,0 +1,201 @@
+# Your words. Everything here is optional: an empty section hides its slide, and
+# missing copy shows a visible [slide.key?] marker so you can spot it.
+# {{placeholders}} are filled from your data at build time. {{name}} and {{nickname}}
+# come from wrapped.config.ts unless you set them under owner.
+
+owner:
+  display_name: ""        # blank: uses user.displayName from wrapped.config.ts
+  nickname: ""            # blank: the first word of your name
+  handle: ""              # blank: your GitHub login
+  links:                  # any of these can appear on the last slide (see outro_links)
+    # blog: https://example.com
+    # linkedin: https://www.linkedin.com/in/your-handle/
+
+footer: "Inspired by the year-in-review format. Not affiliated with Spotify or GitHub."
+
+copy:
+  intro:
+    kicker: "{{year}}, unwrapped"
+    title: "Hey {{nickname}}."
+    line: "{{year}} happened. Want to see it?"
+    cta: "Tap to start"
+  where_it_started:
+    title: "Where it started"
+    # Optional "before" card (something from last year, shown as contrast). Leave
+    # before empty to skip it.
+    before_label: ""
+    before: ""
+    before_note: "Last year. Not counted here."
+    after_label: "{{firstDate}}"
+    after: "Your first commit of the year. A second repo, {{minutesBetween}} minutes later."
+    quiet: "After {{quietDays}} quiet days."
+    kicker: "Hold that thought."
+  contributions:
+    kicker: "Contributions"
+    line: "About {{perDay}} a day, including the days you said you were taking off."
+    streak: "{{activeDays}} active days. Longest streak: {{streak}} days, {{streakStart}} to {{streakEnd}}."
+  coding_clock:
+    title: "Coding clock"
+    line: "Your peak hour was {{peakHour}}. {{lateShare}}% of your commits landed between 10pm and 4am."
+    median: "The median commit changed {{medianLines}} lines."
+    coverage: "Based on the {{sample}} commits still in history ({{coverage}}% of the year). GitHub still counts rewritten history, the clock can't see it."
+  languages:
+    title: "Top genres"
+    line: "Your top genre was {{lang1}}. {{lang2}} was right behind it."
+  quiz:
+    title: "Quick quiz"
+    question: "Quick one. Which repo got the most of you this year?"
+    hint: "Tap a guess."
+    right: "Called it."
+    wrong: "Close. Not really."
+    reveal: "{{answer}}. {{commits}} commits."
+  top_repos:
+    kicker: "Your top repos"
+    unit: "commits"
+    classified: "#{{rank}} is classified."
+    classified_many: "#{{rank}} are classified."
+    number_one: "Your #1"
+    number_one_line: "{{commits}} commits. On repeat since {{since}}."
+    private: "Plus {{privateCount}} private repos. Counted in every total, named nowhere."
+  sprint:
+    title: "The sprint"
+    line: "Your #1 repo, month by month. {{leaders}} different repos took the top spot."
+    held: "{{leader}} held it {{run}} months running."
+    redacted: "Private"
+  albums:
+    title: "Top albums"
+    line: "Projects as albums, repos as tracks."
+    tracks: "{{repos}} repos"
+    shipped: "{{shipped}} of your LinkedIn posts pointed at a public repo. Shipped it and told people."
+  eras:
+    title: "Your eras"
+    data_lane: "From your commits"
+    self_lane: "Self-reported"
+    writing_lane: "Newsletter: a {{weeks}}-week streak"
+    spotlight_note: "{{album}} shows up from {{month}} on."
+  speedruns:
+    title: "Speedruns"
+    line: "Builds that went from idea to working in a day or a weekend."
+  other_github:
+    title: "The other GitHub"
+    line: "Plot twist: there's a second GitHub. Self-reported, because that one stays at work."
+    personal: "This one"
+    work: "Work"
+    commits: "commits"
+    busiest: "busiest day"
+    streak: "longest streak"
+  day_job:
+    title: "Day job"
+  writing:
+    title: "Writing in public"
+    substack: "{{name}} launched {{launch}}. You posted {{streakWeeks}} weeks in a row."
+    posts: "posts"
+    minutes: "minutes of reading"
+    subscribers: "subscribers"
+    linkedin: "{{posts}} LinkedIn posts, {{impressions}} impressions."
+    unit: "impressions"
+  memorable:
+    title: "Memorable days"
+    busiest: "Your loudest day on GitHub. {{count}} contributions."
+  beyond:
+    title: "Beyond the commits"
+  company:
+    title: "Somewhere along the way"
+  research:
+    title: "Research"
+    cooking: "Still cooking"
+    cooking_note: "Write-ups coming."
+    also: "Also this year"
+  off_the_clock:
+    title: "To name a few"
+    places: "Stamped"
+  bookshelf:
+    title: "Bookshelf"
+    line: "Part of the shelf. Tap a spine."
+    pages: "About {{pages}} pages on this shelf (approximate)"
+    stack: "Stacked flat, roughly {{cm}} cm of paper. {{longest}} alone is {{longestCm}} cm of it."
+    open: "Open Library"
+    close: "Put it back"
+    story: "Short story"
+    total: "{{count}} books read this year. Here are some."
+  photos:
+    title: "Through the lens"
+  club:
+    title: "Your club"
+    line: "Clubs, each with one rule from your data. You landed in:"
+    role: "Your role: {{role}}"
+    roles:
+      founding: "Founding member"
+      member: "Member"
+      honorary: "Honorary member"
+  summary:
+    title: "{{name}}, {{year}}"
+    kicker: "Year in review"
+  share:
+    kicker: "{{year}} in review"
+    label: "contributions on GitHub"
+    description: "{{name}}'s {{year}} in review: {{total}} contributions, the top repos, and the rest of the year."
+  outro:
+    line: "That's {{year}}. Thanks for tapping through. See you in the next commit."
+    replay: "Watch again"
+    make_your_own: "Make your own"
+
+# The small source stamp on every number slide. {{date}} is the snapshot date.
+stamps:
+  github: "GitHub API, {{date}}"
+  linkedin: "LinkedIn, {{date}}"
+  substack: "Substack RSS, {{date}}"
+  openlibrary: "Open Library, {{date}}"
+  self: "Self-reported"
+
+# Clubs: you land in the one your data beats by the widest margin.
+clubs:
+  - { id: sprinters, name: "The Sprinters", metric: busiestWeekShare, threshold: 0.08, rule: "Loudest week holds 8% or more of the year", line: "You work in bursts. Your loudest week held {{value}}% of your whole year." }
+  - { id: night-shift, name: "Night Shift", metric: lateShare, threshold: 0.25, rule: "25% or more of commits between 10pm and 4am", line: "{{value}}% of your commits landed after dark." }
+  - { id: weekenders, name: "Weekenders", metric: weekendShare, threshold: 0.3, rule: "30% or more of contributions on weekends", line: "{{value}}% of your year happened on weekends." }
+  - { id: marathoners, name: "Marathoners", metric: longestStreak, threshold: 30, rule: "A streak of 30 days or more", line: "A {{value}}-day streak. You just kept showing up." }
+  - { id: early-birds, name: "Early Birds", metric: earlyShare, threshold: 0.2, rule: "20% or more of commits between 5am and 9am", line: "{{value}}% of your commits landed before 9am." }
+  - { id: polyglots, name: "Polyglots", metric: languagesOver10, threshold: 3, rule: "Three or more languages at 10% or more", line: "{{value}} languages carried real weight this year." }
+
+# Everything below is yours to fill in. Each list hides its slide while empty.
+# CUSTOMIZE.md has a filled-in example of every section.
+
+eras: []
+# - { from: 1, to: 4, name: "Warm-up season", line: "Tutorials and a lot of README edits." }
+
+self_lanes: []
+# - { from: 3, to: 12, label: "Day job", source: "Self-reported." }
+
+speedruns: []
+# - { name: "my-jam-game", event: "A weekend game jam", time: "48 hours", line: "Built in a weekend.", url: "https://example.com" }
+
+# work_github: { label: "Work GitHub (self-reported)", commits: 120, busiest_day_contributions: 14, longest_streak_days: 4, source: "Self-reported." }
+
+day_job:
+  role: ""
+  source: "Self-reported."
+  lines: []
+
+memorable_days: []
+# - { date: "2026-04-30", data: busiest_day }
+# - { date: "2026-09-12", title: "Launch day", line: "It shipped.", source: "Self-reported." }
+
+beyond: []
+company: []
+
+research:
+  published: []
+  cooking: []
+  also: []
+  source: "Self-reported."
+
+off_the_clock:
+  headline: ""
+  items: []
+  stamps: []
+  source: "Self-reported."
+
+photos: []
+
+outro_links:
+  - { label: "GitHub", key: github }

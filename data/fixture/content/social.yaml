@@ -1,0 +1,18 @@
+linkedin:
+  snapshot: 2026-12-02
+  source: "Synthetic fixture data"
+  posts:
+    - { id: launch, age: 7mo, label: "Launched Pixel Garden", impressions: 1200, reactions: 30, comments: 4, reposts: 1, kind: build, repo: demo-dev/pixel-garden }
+    - { id: tides, age: 2mo, label: "Tide Tables v2", impressions: 800, reactions: 12, comments: 2, reposts: 0, kind: build, repo: demo-dev/tide-tables }
+    - { id: newjob, age: 5mo, label: "New job", impressions: 2400, reactions: 60, comments: 15, reposts: 0, kind: announce }
+    - { id: old, age: 11mo, label: "Old post", impressions: 999, reactions: 9, comments: 0, reposts: 0, kind: announce, in_window: false }
+substack:
+  name: "Demo Notes"
+  url: https://example.com
+  feed: https://example.com/feed
+  subscribers: 7
+  minutes:
+    "Hello, Readers": 3
+    "Week Two Notes": 4
+    "On Tides": 6
+    "Midsummer Essay": 9

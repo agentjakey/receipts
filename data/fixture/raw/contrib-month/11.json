@@ -1,0 +1,54 @@
+{
+ "user": {
+  "id": "U_fixture",
+  "contributionsCollection": {
+   "totalCommitContributions": 43,
+   "totalIssueContributions": 1,
+   "totalPullRequestContributions": 2,
+   "totalPullRequestReviewContributions": 0,
+   "totalRepositoryContributions": 6,
+   "restrictedContributionsCount": 0,
+   "totalRepositoriesWithContributedCommits": 3,
+   "contributionCalendar": {
+    "totalContributions": 0,
+    "weeks": []
+   },
+   "commitContributionsByRepository": [
+    {
+     "repository": {
+      "nameWithOwner": "demo-dev/zephyr-vault-secret",
+      "isPrivate": true
+     },
+     "contributions": {
+      "totalCount": 22
+     }
+    },
+    {
+     "repository": {
+      "nameWithOwner": "demo-dev/lamp-post",
+      "isPrivate": false
+     },
+     "contributions": {
+      "totalCount": 13
+     }
+    },
+    {
+     "repository": {
+      "nameWithOwner": "demo-dev/tide-tables",
+      "isPrivate": false
+     },
+     "contributions": {
+      "totalCount": 8
+     }
+    }
+   ],
+   "pullRequestContributionsByRepository": [],
+   "issueContributionsByRepository": [],
+   "pullRequestReviewContributionsByRepository": [],
+   "repositoryContributions": {
+    "totalCount": 0,
+    "nodes": []
+   }
+  }
+ }
+}

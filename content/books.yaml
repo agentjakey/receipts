@@ -1,0 +1,7 @@
+# Optional bookshelf. Titles are looked up on Open Library at collect time (public
+# search, no account). The slide hides while the shelf is empty.
+total_read:          # a number shows "N books read this year"; blank shows no total
+shelf: []
+#  - { title: "The Left Hand of Darkness", author: "Ursula K. Le Guin", kind: book, featured: true }
+#  - { title: "The Fellowship of the Ring", author: "J. R. R. Tolkien", kind: book, series: lotr }
+#  - { title: "The Lottery", author: "Shirley Jackson", kind: story }

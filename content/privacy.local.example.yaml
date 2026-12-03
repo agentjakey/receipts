@@ -1,0 +1,20 @@
+# Copy to content/privacy.local.yaml (gitignored, stays on your machine).
+# Only used in redact mode, with your own token, on your own machine.
+
+# Show a private repo under a name you choose (no link). Everything else private
+# stays a redaction bar.
+aliases: {}
+#  your-login/secret-project: "Side Project"
+
+# Drop repos from every list (they still count toward totals).
+hide: []
+
+# Count private repos inside an album without naming them.
+album_members: {}
+#  side-projects: [your-login/secret-project]
+
+# Words that are too generic to scan for (they'd match ordinary text).
+generic_names: []
+
+# Strings the build must never publish.
+deny: []

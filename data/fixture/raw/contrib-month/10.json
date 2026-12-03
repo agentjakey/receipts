@@ -1,0 +1,45 @@
+{
+ "user": {
+  "id": "U_fixture",
+  "contributionsCollection": {
+   "totalCommitContributions": 73,
+   "totalIssueContributions": 1,
+   "totalPullRequestContributions": 2,
+   "totalPullRequestReviewContributions": 0,
+   "totalRepositoryContributions": 6,
+   "restrictedContributionsCount": 0,
+   "totalRepositoriesWithContributedCommits": 2,
+   "contributionCalendar": {
+    "totalContributions": 0,
+    "weeks": []
+   },
+   "commitContributionsByRepository": [
+    {
+     "repository": {
+      "nameWithOwner": "demo-dev/tide-tables",
+      "isPrivate": false
+     },
+     "contributions": {
+      "totalCount": 46
+     }
+    },
+    {
+     "repository": {
+      "nameWithOwner": "acme-internal/ledger-quiet-tool",
+      "isPrivate": true
+     },
+     "contributions": {
+      "totalCount": 27
+     }
+    }
+   ],
+   "pullRequestContributionsByRepository": [],
+   "issueContributionsByRepository": [],
+   "pullRequestReviewContributionsByRepository": [],
+   "repositoryContributions": {
+    "totalCount": 0,
+    "nodes": []
+   }
+  }
+ }
+}

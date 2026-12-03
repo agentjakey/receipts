@@ -1,0 +1,67 @@
+name: Build and deploy
+
+# Collects your GitHub year (read-only), builds the static site and publishes it to
+# GitHub Pages. Until user.login is set in wrapped.config.ts it publishes the demo user.
+#
+# Token: the workflow's own GITHUB_TOKEN reads public data only. For private repos in
+# the totals (privacyMode: 'redact'), add your own token as the repository secret
+# WRAPPED_TOKEN (see README). It is only ever handed to the gh CLI, never printed.
+#
+# Logs on public repos are public: collect prints counts only, and with WRAPPED_TOKEN set
+# in redact mode every step runs silently. The Pages artifact is dist/ and nothing else.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - wrapped.config.ts
+      - content/**
+      - public/photos/**
+      - .github/workflows/wrapped.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium  # renders the share cards at build time
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Collect and build
+        env:
+          GH_TOKEN: ${{ secrets.WRAPPED_TOKEN || github.token }}
+          WRAPPED_TOKEN_SET: ${{ secrets.WRAPPED_TOKEN != '' }}
+          WRAPPED_BASE: ${{ steps.pages.outputs.base_path }}/
+          WRAPPED_SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: npx tsx scripts/pages-build.ts
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,14 @@
+# Optional. Hand-entered numbers from LinkedIn and a public newsletter feed.
+# Both sections hide their part of the "Writing in public" slide while missing.
+
+# linkedin:
+#   snapshot: 2026-12-01            # the day you read these numbers
+#   source: "LinkedIn analytics, read by hand"
+#   posts:
+#     - { id: launch, age: 7mo, label: "Launched my app", impressions: 1200, reactions: 30, comments: 4, reposts: 1, kind: build, repo: your-login/your-repo }
+
+# substack:
+#   name: "My Newsletter"
+#   url: https://example.substack.com
+#   feed: https://example.substack.com/feed     # public RSS, read at collect time
+#   subscribers: 120

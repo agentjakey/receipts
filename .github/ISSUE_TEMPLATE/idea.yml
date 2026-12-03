@@ -1,0 +1,19 @@
+name: Idea
+description: A new slide, a tweak, or something that would make this better.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would it show or change? A sketch or example helps.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it's worth it
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Anything it could reveal that someone might not want shown?

@@ -1,0 +1,18 @@
+# Privacy rules you commit. Anything that names a private repo belongs in
+# privacy.local.yaml instead (gitignored; see privacy.local.example.yaml).
+
+# Albums group repos into projects for the "Top albums" and "Your eras" slides.
+# Two or more albums turn the albums slide on. Public repos only in this file.
+albums: []
+#  - id: side-projects
+#    title: "Side projects"
+#    repos: [your-login/some-repo, your-login/another-repo]
+#  - id: school
+#    title: "School"
+#    repos: [your-login/homework]
+
+# Commit messages you're happy to show on screen (exact text). Usually empty.
+approved_messages: []
+
+# Extra strings the build must never publish (the privacy scan fails if it finds one).
+deny: []

@@ -1,0 +1,32 @@
+name: New data source
+description: Suggest somewhere new to read numbers from.
+labels: [data source]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: The service and what you'd read from it.
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: How would it be read?
+      options:
+        - Public, no account (feed, open API)
+        - Needs the person's own login or token
+        - Typed in by hand
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Which numbers, and on which slide?
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy
+      description: What could it reveal, and how would it stay on the person's machine?

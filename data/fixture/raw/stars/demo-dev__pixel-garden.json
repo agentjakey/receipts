@@ -1,0 +1,17 @@
+{
+ "totalCount": 3,
+ "nodes": [
+  {
+   "login": "friend-one",
+   "starredAt": "2026-04-15T12:00:00Z"
+  },
+  {
+   "login": "friend-two",
+   "starredAt": "2026-05-15T12:00:00Z"
+  },
+  {
+   "login": "demo-dev",
+   "starredAt": "2026-06-15T12:00:00Z"
+  }
+ ]
+}

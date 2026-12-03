@@ -1,0 +1,49 @@
+// Fails (exit 1) if any denylisted string appears in dist/ or in any tracked file.
+//   npm run scan:privacy               dist/ + tracked files
+//   npm run scan:privacy -- --dir X    scan one directory (used by tests)
+// The denylist is built from the real raw cache when present (local only) plus
+// the fixture cache (always), so CI checks the fixture's planted private names.
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import config from '../wrapped.config.ts';
+import { buildDenylist, scanFiles, walk, type DenyEntry } from './lib/scan-core.ts';
+import { target } from './lib/common.ts';
+import { loadRules } from './lib/rules.ts';
+
+const argv = process.argv;
+const dirArg = argv.includes('--dir') ? argv[argv.indexOf('--dir') + 1] : null;
+
+function denyFor(fixture: boolean): DenyEntry[] {
+  const t = target(fixture ? ['--fixture'] : []);
+  const r = loadRules(t);
+  return buildDenylist(t.raw, {
+    rules: r.privacy,
+    genericNames: r.genericNames,
+    manual: r.deny,
+    allowInFiles: r.allowInFiles,
+    allowNormalized: r.allowNormalized,
+    // Fixture names are expected inside fixture data, its generator and tests, nowhere else.
+    allowIn: fixture ? [config.fixture.raw, config.fixture.content, 'tests', 'scripts/fixture.ts'] : [],
+  });
+}
+
+const deny = [...denyFor(true), ...(fs.existsSync(path.join(config.paths.raw, 'repos-all.json')) ? denyFor(false) : [])];
+
+let files: string[];
+if (dirArg) files = walk(dirArg);
+else {
+  const tracked = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { encoding: 'utf8' }).split('\n').filter(Boolean).filter((f) => fs.existsSync(f));
+  files = [...tracked, ...walk('dist')];
+}
+
+const findings = scanFiles(files, deny);
+if (findings.length) {
+  console.error(`\n  x privacy scan: ${findings.length} finding(s)\n`);
+  // In CI the matched text stays hidden: Actions logs on public repos are public.
+  const show = (v: string) => (process.env.CI ? `(${v.length} chars, hidden in CI)` : v);
+  for (const f of findings.slice(0, 40)) console.error(`    ${f.file}${f.line ? ':' + f.line : ''}  [${f.kind}] ${show(f.value)}`);
+  if (findings.length > 40) console.error(`    ... and ${findings.length - 40} more`);
+  process.exit(1);
+}
+console.log(`privacy scan ok: ${files.length} files, ${deny.length} denylist entries`);

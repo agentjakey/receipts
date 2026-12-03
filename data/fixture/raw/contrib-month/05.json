@@ -1,0 +1,63 @@
+{
+ "user": {
+  "id": "U_fixture",
+  "contributionsCollection": {
+   "totalCommitContributions": 39,
+   "totalIssueContributions": 1,
+   "totalPullRequestContributions": 2,
+   "totalPullRequestReviewContributions": 0,
+   "totalRepositoryContributions": 6,
+   "restrictedContributionsCount": 0,
+   "totalRepositoriesWithContributedCommits": 4,
+   "contributionCalendar": {
+    "totalContributions": 0,
+    "weeks": []
+   },
+   "commitContributionsByRepository": [
+    {
+     "repository": {
+      "nameWithOwner": "demo-dev/pixel-garden",
+      "isPrivate": false
+     },
+     "contributions": {
+      "totalCount": 15
+     }
+    },
+    {
+     "repository": {
+      "nameWithOwner": "demo-dev/client-orchard-portal",
+      "isPrivate": true
+     },
+     "contributions": {
+      "totalCount": 12
+     }
+    },
+    {
+     "repository": {
+      "nameWithOwner": "demo-dev/zephyr-vault-secret",
+      "isPrivate": true
+     },
+     "contributions": {
+      "totalCount": 11
+     }
+    },
+    {
+     "repository": {
+      "nameWithOwner": "pal-account/shared-sketch",
+      "isPrivate": false
+     },
+     "contributions": {
+      "totalCount": 1
+     }
+    }
+   ],
+   "pullRequestContributionsByRepository": [],
+   "issueContributionsByRepository": [],
+   "pullRequestReviewContributionsByRepository": [],
+   "repositoryContributions": {
+    "totalCount": 0,
+    "nodes": []
+   }
+  }
+ }
+}

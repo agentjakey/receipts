@@ -1,0 +1,35 @@
+name: Bug
+description: Something broke or looks wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "This repo is public. Don't paste your token, anything from data/raw/, or private repo names."
+  - type: dropdown
+    id: path
+    attributes:
+      label: How are you building?
+      options:
+        - GitHub Actions (no terminal)
+        - On my machine
+        - The demo
+    validations:
+      required: true
+  - type: input
+    id: slide
+    attributes:
+      label: Which slide? (id, from the URL /#/s/<id>, if it's one slide)
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps or log lines (no private data)
+  - type: input
+    id: env
+    attributes:
+      label: Browser and device, or OS and Node version

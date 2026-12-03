@@ -1,0 +1,30 @@
+# raw GitHub data (private repo names, commit messages): never commit
+data/raw/
+# internal notes, gate reports, handoff, prompt copy
+notes/
+# unapproved content
+content/*.local.yaml
+# secrets
+.env
+.env.*
+# build and tooling output
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+Thumbs.db
+# derived stats still contain real repo names
+data/derived/
+# generated from the committed fixture by npm run demo:data
+data/public/snapshot.demo.json
+# generated covers (scripts/covers.ts) and processed photos inbox
+public/covers/
+photos-inbox/
+*.tsbuildinfo
+.vercel/
+.deploy/
+.wrangler/

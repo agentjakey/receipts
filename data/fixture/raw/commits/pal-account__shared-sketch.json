@@ -1,0 +1,27 @@
+{
+ "totalCount": 1,
+ "nodes": [
+  {
+   "oid": "237d489015e210e391b879eb97032b2d14452530",
+   "authoredDate": "2026-05-15T18:03:00.000Z",
+   "committedDate": "2026-05-15T18:03:00.000Z",
+   "additions": 215,
+   "deletions": 50,
+   "changedFilesIfAvailable": 4,
+   "messageHeadline": "fix flaky test",
+   "parents": {
+    "totalCount": 1
+   },
+   "author": {
+    "user": {
+     "login": "demo-dev"
+    }
+   },
+   "committer": {
+    "user": {
+     "login": "demo-dev"
+    }
+   }
+  }
+ ]
+}

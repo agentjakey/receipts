@@ -1,0 +1,12 @@
+# Fixture copy of the gitignored local rules. Synthetic, safe to commit.
+aliases:
+  demo-dev/client-orchard-portal: Orchard Portal
+hide:
+  - pal-account/shared-sketch
+album_members:
+  client: [demo-dev/client-orchard-portal, acme-internal/ledger-quiet-tool]
+  science: [demo-dev/zephyr-vault-secret]
+generic_names: []
+deny:
+  - "Planted Client Co"
+allow_in_files: {}

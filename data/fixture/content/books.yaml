@@ -1,0 +1,8 @@
+# Synthetic shelf for the fixture.
+total_read:
+shelf:
+  - { title: "Fixture Optics", author: "Ada Example", kind: book, featured: true }
+  - { title: "Fixture Physics", author: "Bo Sample", kind: book }
+  - { title: "A Short Fixture", author: "Cy Placeholder", kind: story }
+  - { title: "Fixture Saga", author: "Di Synthetic", kind: book, series: saga }
+  - { title: "Fixture Saga Two", author: "Di Synthetic", kind: book, series: saga }

@@ -1,0 +1,36 @@
+{
+ "user": {
+  "id": "U_fixture",
+  "contributionsCollection": {
+   "totalCommitContributions": 58,
+   "totalIssueContributions": 1,
+   "totalPullRequestContributions": 2,
+   "totalPullRequestReviewContributions": 0,
+   "totalRepositoryContributions": 6,
+   "restrictedContributionsCount": 0,
+   "totalRepositoriesWithContributedCommits": 1,
+   "contributionCalendar": {
+    "totalContributions": 0,
+    "weeks": []
+   },
+   "commitContributionsByRepository": [
+    {
+     "repository": {
+      "nameWithOwner": "demo-dev/tide-tables",
+      "isPrivate": false
+     },
+     "contributions": {
+      "totalCount": 58
+     }
+    }
+   ],
+   "pullRequestContributionsByRepository": [],
+   "issueContributionsByRepository": [],
+   "pullRequestReviewContributionsByRepository": [],
+   "repositoryContributions": {
+    "totalCount": 0,
+    "nodes": []
+   }
+  }
+ }
+}

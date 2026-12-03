@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Show yours
+    url: https://github.com/agentjakey/receipts/discussions
+    about: Made your own? Share the link in the pinned Show yours discussion.

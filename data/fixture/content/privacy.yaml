@@ -1,0 +1,12 @@
+# Fixture privacy rules (synthetic demo user).
+albums:
+  - id: side-projects
+    title: "Side projects"
+    repos: [demo-dev/pixel-garden, demo-dev/lamp-post]
+  - id: science
+    title: "Science"
+    repos: [demo-dev/tide-tables]
+  - id: client
+    title: "Client work"
+    repos: []
+approved_messages: []

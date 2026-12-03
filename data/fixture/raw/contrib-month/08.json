@@ -1,0 +1,45 @@
+{
+ "user": {
+  "id": "U_fixture",
+  "contributionsCollection": {
+   "totalCommitContributions": 97,
+   "totalIssueContributions": 1,
+   "totalPullRequestContributions": 2,
+   "totalPullRequestReviewContributions": 0,
+   "totalRepositoryContributions": 6,
+   "restrictedContributionsCount": 0,
+   "totalRepositoriesWithContributedCommits": 2,
+   "contributionCalendar": {
+    "totalContributions": 0,
+    "weeks": []
+   },
+   "commitContributionsByRepository": [
+    {
+     "repository": {
+      "nameWithOwner": "demo-dev/client-orchard-portal",
+      "isPrivate": true
+     },
+     "contributions": {
+      "totalCount": 76
+     }
+    },
+    {
+     "repository": {
+      "nameWithOwner": "demo-dev/lamp-post",
+      "isPrivate": false
+     },
+     "contributions": {
+      "totalCount": 21
+     }
+    }
+   ],
+   "pullRequestContributionsByRepository": [],
+   "issueContributionsByRepository": [],
+   "pullRequestReviewContributionsByRepository": [],
+   "repositoryContributions": {
+    "totalCount": 0,
+    "nodes": []
+   }
+  }
+ }
+}
