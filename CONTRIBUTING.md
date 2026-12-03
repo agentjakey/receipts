@@ -14,7 +14,7 @@ with credit in the release notes. A pull request will be closed with a pointer b
 issues.
 
 **Made your own?** Share it in the pinned
-[Show yours](https://github.com/agentjakey/receipts/discussions) discussion rather than
+[Show yours](https://github.com/agentjakey/receipts/discussions/1) discussion rather than
 a pull request. A link and a line about your year is plenty.
 
 **Security problems** (anything that could publish private data or a token): please

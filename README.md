@@ -32,8 +32,6 @@ There are two ways to make your own. Pick one.
    at the top of this page. Give it any name (`my-wrapped` works) and keep it
    **Public**: GitHub Pages on a private repo needs a paid plan (see below).
 
-   ![The Use this template button](docs/img/step-1-use-template.png)
-
 2. **Turn on Pages.** In your new repo: **Settings** > **Pages** > under *Build and
    deployment*, set **Source** to **GitHub Actions**. Nothing else to change there.
 
@@ -53,7 +51,7 @@ There are two ways to make your own. Pick one.
    run it again. To check a build without publishing, run it by hand and untick
    *Publish to GitHub Pages*.
 
-   ![A finished Build and deploy run](docs/img/step-4-actions-run.png)
+   ![A finished Build and deploy run](docs/img/step-4-actions-run.webp)
 
 5. **Open your Wrapped.** The finished run shows your URL under *deploy*:
    `https://<your-username>.github.io/<repo-name>/`. Share it; LinkedIn, Slack and
@@ -164,7 +162,7 @@ bookshelf, photos (metadata stripped), clubs, and turning slides on and off.
 ## Questions, bugs, ideas
 
 Issues are open; see [CONTRIBUTING.md](CONTRIBUTING.md). Made one? Share it in the
-[Show yours](https://github.com/agentjakey/receipts/discussions) discussion.
+[Show yours](https://github.com/agentjakey/receipts/discussions/1) discussion.
 
 ## License
 
