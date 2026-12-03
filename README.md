@@ -49,7 +49,9 @@ There are two ways to make your own. Pick one.
 
 4. **Watch it build.** That commit starts the **Build and deploy** workflow (the
    **Actions** tab shows it; you can also start it by hand there with **Run workflow**).
-   It takes about four minutes.
+   It takes about four minutes. If it stops at *GitHub Pages is off*, do step 2 and
+   run it again. To check a build without publishing, run it by hand and untick
+   *Publish to GitHub Pages*.
 
    ![A finished Build and deploy run](docs/img/step-4-actions-run.png)
 
