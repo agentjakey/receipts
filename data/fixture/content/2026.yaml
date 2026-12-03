@@ -12,7 +12,7 @@ copy:
   intro:
     kicker: "{{year}}, unwrapped"
     title: "Hey {{nickname}}."
-    line: "{{year}} happened. Want to see it?"
+    line: "{{name}} is a made-up demo user. Every number here is synthetic."
     cta: Tap to start
   where_it_started:
     title: Where it started
@@ -127,7 +127,7 @@ copy:
   share:
     kicker: "{{year}} in review"
     label: contributions on GitHub
-    description: "{{name}}'s {{year}} in review: {{total}} contributions, the top repos, and the rest of the year."
+    description: "A demo with a fictional user: {{name}}'s {{year}} in review, {{total}} contributions, the top repos and the rest. Make your own from the template."
   outro:
     line: That's {{year}}. Thanks for tapping through. See you in the next commit.
     replay: Watch again

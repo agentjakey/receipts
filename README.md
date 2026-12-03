@@ -65,7 +65,9 @@ read public data only, so your Wrapped shows public repos and your public contri
 calendar. If your profile shows private contributions, they're in the totals as a
 number, nothing more.
 
-**Want private repos in the totals?** Make a fine-grained token at
+**Want private repos in the totals?** (Not yet tested end to end: this path is
+written up but nobody has confirmed it yet. If you try it, please say how it went in
+an issue.) Make a fine-grained token at
 [github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new):
 *Resource owner* you, *Repository access* **All repositories**, *Repository
 permissions* > **Contents: Read-only** and **Metadata: Read-only**, nothing else. Save

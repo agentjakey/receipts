@@ -17,7 +17,8 @@ The workflow sets the Pages subpath (`/<repo>/`) and the absolute `siteUrl` for 
 on every push that changes the config, `content/` or `public/photos/`.
 
 It reads public data with the workflow's own token. With a `WRAPPED_TOKEN` repository
-secret and `privacyMode: 'redact'`, it also counts private repos, and then every build
+secret and `privacyMode: 'redact'`, it also counts private repos (not yet tested end
+to end), and then every build
 step runs silently because Actions logs on public repos are public. The uploaded
 artifact is `dist/` only, and the build refuses to publish if `dist/` holds any data file.
 
