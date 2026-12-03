@@ -33,10 +33,20 @@ function gh(args: string[], allowFail = false): string | null {
       const msg = `${e.stderr ?? ''}${e.stdout ?? ''}`;
       if (/rate limit|secondary|502|503|timed? ?out/i.test(msg) && attempt < 3) { sleep(5000 * (attempt + 1)); continue; }
       if (allowFail) return null;
-      fail(CI ? `gh ${args[0]} failed (details hidden in CI; run collect locally to see them)` : `gh ${args.slice(0, 2).join(' ')} failed: ${msg.slice(0, 300)}`);
+      fail(CI ? `gh ${args[0]} failed: ${errorKind(msg)} (details hidden in CI; run collect locally to see them)` : `gh ${args.slice(0, 2).join(' ')} failed: ${msg.slice(0, 300)}`);
     }
   }
   return null;
+}
+
+/** A failure category that names nothing: safe for a public log. */
+function errorKind(msg: string): string {
+  if (/rate limit|secondary/i.test(msg)) return 'API rate limit reached. The workflow token allows about 1,000 requests an hour; wait an hour, or add a WRAPPED_TOKEN secret (5,000 an hour)';
+  const status = /HTTP (\d{3})/.exec(msg)?.[1];
+  if (status === '401') return 'HTTP 401, the token was rejected';
+  if (status) return `HTTP ${status}`;
+  if (/timed? ?out|ETIMEDOUT|ECONNRESET/i.test(msg)) return 'network timeout';
+  return 'unknown error';
 }
 
 function gql(query: string, vars: Record<string, string | number | null> = {}, allowFail = false): any {
@@ -229,11 +239,15 @@ async function main() {
         return { branches: branches.length, nodes };
       });
     }
-    cached(`readme/${repoFile(r.nameWithOwner)}.json`, () => {
+    // READMEs only feed the privacy scan's list of private names; public mode has none.
+    if (owner) cached(`readme/${repoFile(r.nameWithOwner)}.json`, () => {
       const out = gh(['api', `repos/${owner}/${name}/readme`, '-H', 'Accept: application/vnd.github.raw'], true);
       return { text: out ? out.slice(0, 6000) : null };
     });
-    if (r.owner.login === login && r.stargazerCount > 0 && !r.isFork) {
+    // Star lists feed one published count that no slide shows yet. Owner mode only: in
+    // public mode (often the workflow token, about 1,000 requests an hour) they'd cost the
+    // most and store other people's logins for nothing.
+    if (owner && r.owner.login === login && r.stargazerCount > 0 && !r.isFork) {
       // Newest first, stopping at the start of the window: popular repos have far more
       // stars than the year needs, and only this year's count.
       cached(`stars/${repoFile(r.nameWithOwner)}.json`, () => {
