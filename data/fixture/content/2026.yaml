@@ -28,6 +28,7 @@ copy:
     line: About {{perDay}} a day, including the days you said you were taking off.
     streak: "{{activeDays}} active days. Longest streak: {{streak}} days, {{streakStart}} to {{streakEnd}}."
   coding_clock:
+    note: "Off by default in your own copy: it shows the hours you work and sleep."
     title: Coding clock
     line: Your peak hour was {{peakHour}}. {{lateShare}}% of your commits landed between 10pm and 4am, which explains a lot.
     median: The median commit changed {{medianLines}} lines.

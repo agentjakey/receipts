@@ -7,7 +7,7 @@ export interface WrappedConfig {
   user: { login: string; displayName: string; nickname?: string };
   year: number;
   timezone: string;
-  /** public-only: only public repos and public contributions are read and shown.
+  /** public-only: only public repos and public contributions are kept and shown.
    *  redact: private repos count toward totals, names hidden unless you allowlist them.
    *  redact needs your own token: `gh auth login` locally, or a WRAPPED_TOKEN secret in Actions. */
   privacyMode: PrivacyMode;

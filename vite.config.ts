@@ -7,12 +7,17 @@ import YAML from 'yaml';
 import config from './wrapped.config.ts';
 import { CSP, cloudflareHeaders, siteHeaders, vercelJson } from './scripts/lib/headers.ts';
 import { withOwner } from './scripts/lib/owner.ts';
+import { assertNoToken } from './scripts/lib/no-token.ts';
+
+assertNoToken('vite');
 
 // Build-time overrides for hosts that serve the site from a subpath (GitHub Pages:
 // https://<user>.github.io/<repo>/). Both are read once, here, at build time.
 //   WRAPPED_BASE=/receipts/                         asset base path (default /)
 //   WRAPPED_SITE_URL=https://<user>.github.io/receipts   overrides config.siteUrl
 const BASE = process.env.WRAPPED_BASE || '/';
+// Tests only: build from another snapshot file.
+const SNAPSHOT_OVERRIDE = process.env.WRAPPED_SNAPSHOT;
 const SITE_URL = (process.env.WRAPPED_SITE_URL || config.siteUrl).replace(/\/$/, '');
 
 /** Import .yaml files as plain objects, resolved at build time. */
@@ -97,13 +102,14 @@ export default defineConfig(({ mode }) => {
   const demo = mode === 'demo';
   const contentDir = demo ? config.fixture.content : config.paths.content;
   const contentFile = path.resolve(contentDir, `${config.year}.yaml`);
+  const snapshotFile = path.resolve(SNAPSHOT_OVERRIDE || (demo ? config.fixture.snapshot : config.paths.snapshot));
   return {
     base: BASE,
-    plugins: [react(), tailwindcss(), yamlPlugin(demo), metaPlugin(path.resolve(demo ? config.fixture.snapshot : config.paths.snapshot), contentFile, demo), cspMetaPlugin(), headersPlugin()],
+    plugins: [react(), tailwindcss(), yamlPlugin(demo), metaPlugin(snapshotFile, contentFile, demo), cspMetaPlugin(), headersPlugin()],
     preview: { headers: siteHeaders({ allowIndexing: config.allowIndexing, https: false }) },
     resolve: {
       alias: {
-        '@snapshot': path.resolve(demo ? config.fixture.snapshot : config.paths.snapshot),
+        '@snapshot': snapshotFile,
         '@content': contentFile,
       },
     },

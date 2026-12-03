@@ -7,7 +7,9 @@
 //   owner   the token is yours (gh auth login): private repos count toward totals and stay
 //           redacted on screen unless allowlisted (privacy.yaml).
 //   public  the token is someone else's or a GitHub Actions token, or privacyMode is
-//           public-only: only public repos and public contributions are read.
+//           public-only: only public repos and public contributions are kept. GitHub
+//           still includes your private contributions when the token is yours, so they
+//           are dropped before anything is written (scripts/lib/public-view.ts).
 // In CI (CI=true) logs carry counts only: no repo names, commit messages or API errors,
 // because Actions logs on public repos are public.
 import { execFileSync } from 'node:child_process';
@@ -17,6 +19,7 @@ import config from '../wrapped.config.ts';
 import { yearStartIso, zonedMidnightIso } from '../src/lib/stats/time.ts';
 import { collectBooks } from './lib/books.ts';
 import { fail, readYamlIf, repoFile } from './lib/common.ts';
+import { calendarDays, rebuildCalendar, toPublicView } from './lib/public-view.ts';
 
 const RAW = path.resolve(config.paths.raw);
 const CI = !!process.env.CI;
@@ -85,18 +88,25 @@ function paginate(query: string, vars: Record<string, string | number | null>, p
 }
 
 // ---------- queries ----------
-const BY_REPO = 'repository { nameWithOwner isPrivate } contributions { totalCount }';
-const Q_CONTRIB = `query($login:String!,$from:DateTime!,$to:DateTime!){ user(login:$login){ id
+// Per-day nodes (public mode, monthly queries): a month has at most 31 commit days, so
+// first:100 holds them all; other kinds are one node per item.
+const BY_REPO_PLAIN = 'repository { nameWithOwner isPrivate } contributions { totalCount }';
+const BY_REPO_DAYS = (commits: boolean) => `repository { nameWithOwner isPrivate } contributions(first:100) { totalCount nodes { occurredAt${commits ? ' commitCount' : ''} } }`;
+const contribQuery = (days: boolean) => {
+  const by = (commits: boolean) => (days ? BY_REPO_DAYS(commits) : BY_REPO_PLAIN);
+  return Q_CONTRIB_T.replace('COMMITS_BY', by(true)).replace(/OTHER_BY/g, by(false));
+};
+const Q_CONTRIB_T = `query($login:String!,$from:DateTime!,$to:DateTime!){ user(login:$login){ id
  contributionsCollection(from:$from,to:$to){ startedAt endedAt
   totalCommitContributions totalIssueContributions totalPullRequestContributions
   totalPullRequestReviewContributions totalRepositoryContributions
   restrictedContributionsCount hasAnyRestrictedContributions
   totalRepositoriesWithContributedCommits
   contributionCalendar { totalContributions weeks { contributionDays { date contributionCount weekday } } }
-  commitContributionsByRepository(maxRepositories:100){ ${BY_REPO} }
-  pullRequestContributionsByRepository(maxRepositories:100){ ${BY_REPO} }
-  issueContributionsByRepository(maxRepositories:100){ ${BY_REPO} }
-  pullRequestReviewContributionsByRepository(maxRepositories:100){ ${BY_REPO} }
+  commitContributionsByRepository(maxRepositories:100){ COMMITS_BY }
+  pullRequestContributionsByRepository(maxRepositories:100){ OTHER_BY }
+  issueContributionsByRepository(maxRepositories:100){ OTHER_BY }
+  pullRequestReviewContributionsByRepository(maxRepositories:100){ OTHER_BY }
   repositoryContributions(first:100){ totalCount nodes { occurredAt repository { nameWithOwner isPrivate createdAt } } }
  } } }`;
 
@@ -172,15 +182,35 @@ async function main() {
   }));
   console.log(`collecting ${login} (${mode} mode), ${meta.from} .. ${meta.to}`);
 
-  const contrib = cached('contributions.json', () => gql(Q_CONTRIB, { login, from: meta.from, to: meta.to }));
-  const authorId: string = contrib.user.id;
+  // Months first: in public mode the year's calendar is rebuilt from them.
+  const publicView = mode === 'public';
+  const perDay = new Map<string, number>();
+  const privateRepos = new Set<string>();
+  let truncated = 0;
   for (let m = 1; m <= 12; m++) {
     const mm = String(m).padStart(2, '0');
     const start = m === 1 ? meta.from : yearStartIsoMonth(config.year, m);
     if (start >= meta.to) break;
     const end = m === 12 ? meta.to : minIso(yearStartIsoMonth(config.year, m + 1), meta.to);
-    cached(`contrib-month/${mm}.json`, () => gql(Q_CONTRIB, { login, from: start, to: end }));
+    const month = cached(`contrib-month/${mm}.json`, () => {
+      const d = gql(contribQuery(publicView), { login, from: start, to: end });
+      if (publicView) { const r = toPublicView(d.user.contributionsCollection, config.timezone, true); r.privateRepos.forEach((n) => privateRepos.add(n)); truncated += r.truncated; }
+      return d;
+    });
+    if (publicView) for (const [k, n] of calendarDays(month.user.contributionsCollection)) perDay.set(k, (perDay.get(k) ?? 0) + n);
   }
+  const contrib = cached('contributions.json', () => {
+    const d = gql(contribQuery(false), { login, from: meta.from, to: meta.to });
+    if (publicView) {
+      toPublicView(d.user.contributionsCollection, config.timezone, false).privateRepos.forEach((n) => privateRepos.add(n));
+      const lost = rebuildCalendar(d.user.contributionsCollection, perDay);
+      if (lost) console.log(`  note: ${lost} public contributions fell outside the calendar window`);
+    }
+    return d;
+  });
+  if (privateRepos.size) console.log(`  public-only: left out ${privateRepos.size} private repos (GitHub includes them because the token is yours)`);
+  if (truncated) console.log(`  note: ${truncated} repo-months had over 100 items of one kind; those days are undercounted`);
+  const authorId: string = contrib.user.id;
 
   const viewer = ownerMode
     ? cached('repos-viewer.json', () => paginate(Q_VIEWER_REPOS, {}, (d) => d.viewer.repositories))

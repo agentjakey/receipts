@@ -141,10 +141,13 @@ test('outro replay goes back to the start', async ({ page }) => {
 
 test('debug overlay lists sources and stamps, private names never render', async ({ page }) => {
   await openAt(page, 'top-repos', '?debug=1');
-  await expect(page.locator('.wr-debug')).toContainText('commitContributionsByRepository');
-  await expect(page.locator('.wr-debug')).toContainText('stamps: GitHub API');
+  // The demo user is fictional: every stamp and source says so, and none claims the GitHub API.
+  await expect(page.locator('.wr-debug')).toContainText('stamps: Synthetic demo data');
+  await expect(page.locator('.wr-debug')).toContainText('Synthetic demo data.');
+  await expect(page.locator('.wr-debug')).not.toContainText('GitHub API');
   await openAt(page, 'languages', '?debug=1');
-  await expect(page.locator('.wr-debug')).toContainText('Weighting:');
+  await expect(page.locator('.wr-debug')).toContainText('Synthetic demo data');
+  await expect(page.locator('.wr-debug')).not.toContainText('GitHub API');
   const html = await page.content();
   for (const bad of ['zephyr', 'acme-internal', 'pal-account', 'Planted Client']) expect(html.toLowerCase()).not.toContain(bad.toLowerCase());
 });

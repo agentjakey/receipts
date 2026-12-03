@@ -46,6 +46,8 @@ export const snapshotSchema = z.object({
   }),
   /** True when the coding clock is turned off: every hour-of-day value is blanked at publish. */
   hoursHidden: z.boolean().default(false),
+  /** True for the fictional demo user: every stamp and source note says so. */
+  synthetic: z.boolean().default(false),
   clock: z.object({
     grid: z.array(z.array(z.number().int()).length(24)).length(7),
     hours: z.array(z.number().int()).length(24),

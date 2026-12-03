@@ -28,7 +28,9 @@ export function buildModel(s: Snapshot, content: Content) {
   const src = (k: string) => s.sources[k] ?? '(source missing)';
   const snapDay = zonedDate(s.snapshotAt, s.window.timezone);
   const stampTpl = { github: 'GitHub API, {{date}}', linkedin: 'LinkedIn, {{date}}', substack: 'Substack RSS, {{date}}', openlibrary: 'Open Library, {{date}}', self: 'Self-reported', ...content.stamps };
-  const stamp = {
+  // The fictional demo user: no stamp or source note may suggest a real source.
+  const SYNTH = 'Synthetic demo data';
+  const stamp = s.synthetic ? { github: SYNTH, linkedin: SYNTH, substack: SYNTH, openlibrary: SYNTH, self: SYNTH } : {
     github: fill(stampTpl.github, { date: shortDate(snapDay) }),
     linkedin: fill(stampTpl.linkedin, { date: shortDate(s.social.linkedin?.snapshot ?? snapDay) }),
     substack: fill(stampTpl.substack, { date: shortDate(snapDay) }),
@@ -36,7 +38,7 @@ export function buildModel(s: Snapshot, content: Content) {
     self: stampTpl.self,
   };
   const window = `Window ${s.window.from.slice(0, 10)} to ${snapDay} (${s.window.timezone}).`;
-  const sn = (label: string, value: string | number, source: string): SourceNote => ({ label, value: typeof value === 'number' ? num(value) : value, source });
+  const sn = (label: string, value: string | number, source: string): SourceNote => ({ label, value: typeof value === 'number' ? num(value) : value, source: s.synthetic ? `${SYNTH}.` : source });
   const C = s.contributions, cal = s.calendar, clock = s.clock;
   const label = (r: PublicRepoRef | undefined) => (r ? (r.redacted ? null : r.label) : null);
   const repoById = new Map<string, PublicRepoRef>([...s.sprintRepos, ...s.repos.top].map((r) => [r.id, r]));
@@ -91,6 +93,8 @@ export function buildModel(s: Snapshot, content: Content) {
     line: f('coding_clock', 'line', { peakHour: hourLabel(clock.peakHour), lateShare: pct(clock.lateShare) }),
     median: s.lines.medianLinesChanged !== null ? f('coding_clock', 'median', { medianLines: s.lines.medianLinesChanged }) : null,
     coverage: f('coding_clock', 'coverage', { sample: clock.sample, coverage: pct(clock.coverage) }),
+    // Optional extra line (the demo uses it to say the clock is off by default in a copy).
+    note: typeof content.copy.coding_clock?.note === 'string' ? f('coding_clock', 'note') : null,
     stamps: [stamp.github],
     sources: [
       sn('peak hour', hourLabel(clock.peakHour), `${src('clock')} Hours in ${s.window.timezone}.`),
@@ -166,7 +170,7 @@ export function buildModel(s: Snapshot, content: Content) {
     stamps: shipped ? [stamp.github, stamp.linkedin] : [stamp.github],
     sources: [
       ...albumList.map((a) => sn(a.title, `${num(a.commits)} commits`, src('albums'))),
-      ...(shipped ? [sn('shipped and told', shipped, `${src('linkedin')} Posts linked to a public repo by hand in content/social.yaml.`)] : []),
+      ...(shipped ? [sn('shipped and told', shipped, `${src('linkedin')} Posts linked to a public repo by hand.`)] : []),
     ],
   } satisfies Sourced : null;
 
@@ -192,14 +196,14 @@ export function buildModel(s: Snapshot, content: Content) {
       ...(spotStart ? [sn(`${spotTitle} from`, monthName(spotStart), `First month the ${spotTitle} group held ${Math.round(100 * (spot!.share ?? 0.1))}% or more of commits.`)] : []),
       ...(content.self_lanes ?? []).map((l) => sn('lane', l.label, l.source)),
       ...(streak ? [sn('writing lane', `${streak.weeks} weeks`, src('substack'))] : []),
-      sn('era names', 'manual', `Named by ${content.owner.display_name} in content/${s.window.year}.yaml; boundaries checked against the monthly data above.`),
+      sn('era names', 'manual', `Named by ${content.owner.display_name}; boundaries checked against the monthly data above.`),
     ],
   } satisfies Sourced : null;
 
   // ---- 13 speedruns
   const speedruns = content.speedruns?.length ? {
     title: f('speedruns', 'title'), line: f('speedruns', 'line'), list: content.speedruns,
-    stamps: [stamp.self], sources: [sn('buildathon builds', content.speedruns.length, `Self-reported by ${content.owner.display_name} in content/${s.window.year}.yaml.`)],
+    stamps: [stamp.self], sources: [sn('buildathon builds', content.speedruns.length, `Self-reported by ${content.owner.display_name}.`)],
   } satisfies Sourced : null;
 
   // ---- 14 the other GitHub (+ day job)
@@ -266,7 +270,7 @@ export function buildModel(s: Snapshot, content: Content) {
     stamps: moments.some((m) => m.data) ? [stamp.github, stamp.self] : [stamp.self],
     sources: [
       ...(busiest && moments.some((m) => m.data) ? [sn('busiest day', `${busiest.date} (${busiest.count})`, src('calendar'))] : []),
-      sn('other days', moments.filter((m) => !m.data).length, `Self-reported by ${content.owner.display_name} in content/${s.window.year}.yaml.`),
+      sn('other days', moments.filter((m) => !m.data).length, `Self-reported by ${content.owner.display_name}.`),
     ],
   } satisfies Sourced : null;
 
@@ -310,12 +314,12 @@ export function buildModel(s: Snapshot, content: Content) {
     books: shelf.map((b) => ({ ...b, link: config.bookLinks === 'goodreads' ? goodreads(b) : b.url })),
     stamps: counted.length ? [stamp.openlibrary, stamp.self] : [stamp.self],
     sources: [
-      sn('books on this shelf', shelf.length, 'Self-reported in content/books.yaml. A partial shelf, not a total.'),
+      sn('books on this shelf', shelf.length, 'Self-reported. A partial shelf, not a total.'),
       ...(counted.length ? [
         sn('approx. pages', pages, `${src('shelf')} ${counted.length} books with a count; ${shelf.length - counted.length} left out.`),
         sn('stack height', `${cm.toFixed(1)} cm`, 'Pages / 2 leaves x 0.1 mm per leaf, floored to a millimetre. Same rule for the thickest book.'),
       ] : []),
-      ...(s.shelf.totalRead ? [sn('books read', s.shelf.totalRead, 'Self-reported total_read in content/books.yaml.')] : []),
+      ...(s.shelf.totalRead ? [sn('books read', s.shelf.totalRead, 'Self-reported total.')] : []),
     ],
   } satisfies Sourced : null;
   const photoList: Photo[] = (content.photos ?? []).filter((p) => p.src && p.alt);
@@ -372,7 +376,7 @@ export function buildModel(s: Snapshot, content: Content) {
 
   return {
     year: s.window.year, name: content.owner.display_name, footer: content.footer, snapDay,
-    intro, start, contributions, clock: clockM, languages, quiz, top, sprint, albums, eras,
+    intro, start, contributions, clock: s.hoursHidden ? null : clockM, languages, quiz, top, sprint, albums, eras,
     speedruns, other, dayJob, writing, memorable, beyond, company, research, offclock, bookshelf, photos, club, summary, outro,
   };
 }

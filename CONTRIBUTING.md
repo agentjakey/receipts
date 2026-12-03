@@ -18,5 +18,5 @@ issues.
 a pull request. A link and a line about your year is plenty.
 
 **Security problems** (anything that could publish private data or a token): please
-use GitHub's private vulnerability reporting under the Security tab instead of a
-public issue.
+use GitHub's private vulnerability reporting (Security tab > Report a vulnerability)
+instead of a public issue. [SECURITY.md](SECURITY.md) has the details.

@@ -9,6 +9,12 @@ import fs from 'node:fs';
 import config from '../wrapped.config.ts';
 
 const t = target();
+// Test hooks: --as-user publishes the demo data as if it were a real user (so the
+// clock-off rule applies), --disabled overrides config.disabledSlides, --out the path.
+const argv = process.argv;
+const asUser = argv.includes('--as-user');
+const disabled = argv.includes('--disabled') ? argv[argv.indexOf('--disabled') + 1]!.split(',') : config.disabledSlides;
+const outPath = argv.includes('--out') ? argv[argv.indexOf('--out') + 1]! : t.snapshot;
 if (!fs.existsSync(t.derived)) fail(`Missing ${t.derived}. Run derive first.`);
 const s = readJson(t.derived);
 const rules = loadRules(t);
@@ -53,7 +59,7 @@ const albums = (s.albums as any[]).map((a) => {
 
 const fc = s.firstCommit;
 // Coding clock off: the hours someone works and sleeps never reach the site, not even the bundle.
-const hoursHidden = !t.fixture && config.disabledSlides.includes('coding-clock');
+const hoursHidden = (!t.fixture || asUser) && disabled.includes('coding-clock');
 const zeros = (n: number) => Array.from({ length: n }, () => 0);
 const clock = hoursHidden
   ? { ...s.clock, grid: zeros(7).map(() => zeros(24)), hours: zeros(24), peakHour: null, after10Share: null, lateShare: null }
@@ -72,6 +78,7 @@ const snapshot = {
     weekendShare: s.calendar.weekendShare,
   },
   hoursHidden,
+  synthetic: t.fixture && !asUser,
   clock,
   lines: s.lines,
   firstCommit: fc && { at: hoursHidden ? fc.date : fc.at, date: fc.date, hour: hoursHidden ? 0 : fc.hour, minute: hoursHidden ? 0 : fc.minute, nextRepoMinutes: fc.nextRepoMinutes ?? null, repo: ref(fc.repo, 0) },
@@ -107,7 +114,7 @@ const snapshot = {
     substack: 'Public RSS feed (dates, titles, links, word counts). Read minutes are Substack labels typed in by hand.',
     subscribers: 'Substack dashboard, typed in by hand.',
     workGithub: 'Self-reported. Never fetched.',
-    shelf: 'Titles and authors from content/books.yaml (a partial shelf). Work links and page counts from the Open Library search API (number_of_pages_median), cached at collect time. Stories and books without a count stay out of the page total.',
+    shelf: 'Titles and authors from your bookshelf list (a partial shelf). Work links and page counts from the Open Library search API (number_of_pages_median), cached at collect time. Stories and books without a count stay out of the page total.',
   },
 };
 
@@ -116,5 +123,5 @@ const parsed = snapshotSchema.safeParse(snapshot);
 if (!parsed.success) fail(process.env.CI
   ? `snapshot failed schema validation at: ${parsed.error.issues.slice(0, 10).map((i) => i.path.join('.')).join(', ')}`
   : `snapshot failed schema validation:\n${JSON.stringify(parsed.error.issues.slice(0, 10), null, 1)}`);
-writeJson(t.snapshot, parsed.data);
-console.log(`published -> ${t.snapshot} (${top.length} top repos, ${albums.length} albums, mode ${rules.privacy.mode})`);
+writeJson(outPath, parsed.data);
+console.log(`published -> ${outPath} (${top.length} top repos, ${albums.length} albums, mode ${rules.privacy.mode})`);

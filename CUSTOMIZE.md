@@ -126,7 +126,8 @@ strip, and phone photos carry your location.
   the build must never publish.
 - `content/privacy.local.yaml` (gitignored, your machine only): names for private repos,
   private album members, more denylist entries. Copy `privacy.local.example.yaml`.
-- `privacyMode: 'public-only'` (default) reads public data only. `'redact'` also reads
+- `privacyMode: 'public-only'` (default) counts public repos only. Private contributions
+  GitHub returns to your own token are dropped before anything is saved. `'redact'` also reads
   private repos with your own token; they count in totals and show as redaction bars.
 - The privacy scan runs on every build and fails on any denylisted string in `dist/` or
   in a tracked file, including normalized forms (case, spacing and punctuation removed).

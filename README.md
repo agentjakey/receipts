@@ -5,9 +5,10 @@
 A year-in-review story for your GitHub account: full-screen cards, one idea each, tap
 through in about three minutes. Every number on screen has a source you can check
 (add `?debug=1` to the URL). It's a static site with no tracking, no cookies and no API
-calls from the browser, and your token never leaves your own machine or your own repo.
+calls from the browser (it remembers which card you were on in your browser's local
+storage, and nothing else), and your token never leaves your own machine or your own repo.
 
-- **Live demo** (a fictional user): https://agentjakey.github.io/receipts/
+- **Live demo** (a fictional user; every number is synthetic): https://agentjakey.github.io/receipts/
 - **A real one, as an example:** https://wrapped-2026.pages.dev
 
 <p>
@@ -24,7 +25,7 @@ There are two ways to make your own. Pick one.
 | You need | A GitHub account | Node 26, git, the `gh` CLI |
 | Time | About 10 minutes | About 15 minutes |
 | Hosted on | GitHub Pages | Cloudflare Pages (or anywhere static) |
-| Private repos | Public data only, unless you add your own token as a secret | Count toward totals, stay redacted |
+| Private repos | Left out by default. Add your own token as a secret and set `privacyMode: 'redact'` to count them, redacted | Left out by default. Set `privacyMode: 'redact'` to count them, redacted |
 
 ## Path 1: no terminal (GitHub Pages)
 
@@ -36,7 +37,7 @@ There are two ways to make your own. Pick one.
    deployment*, set **Source** to **GitHub Actions**. Nothing else to change there.
 
 3. **Say who you are.** Open `wrapped.config.ts`, click the pencil (Edit), and change
-   three lines:
+   these two lines (`user` and `timezone`):
 
    ```ts
    user: { login: 'your-github-username', displayName: 'Your Name' },
@@ -47,7 +48,7 @@ There are two ways to make your own. Pick one.
 
 4. **Watch it build.** That commit starts the **Build and deploy** workflow (the
    **Actions** tab shows it; you can also start it by hand there with **Run workflow**).
-   It takes about four minutes. If it stops at *GitHub Pages is off*, do step 2 and
+   It takes about four minutes, longer for very active accounts. If it stops at *GitHub Pages is off*, do step 2 and
    run it again. To check a build without publishing, run it by hand and untick
    *Publish to GitHub Pages*.
 
@@ -61,9 +62,8 @@ Until step 3, the workflow publishes the fictional demo user, so a fresh copy is
 broken.
 
 **What gets read.** The workflow uses the token GitHub gives every Actions run. It can
-read public data only, so your Wrapped shows public repos and your public contribution
-calendar. If your profile shows private contributions, they're in the totals as a
-number, nothing more.
+read public data only, so your Wrapped counts your contributions to public repos.
+Private contributions are left out, even if your profile shows them as a count.
 
 **Want private repos in the totals?** (Not yet tested end to end: this path is
 written up but nobody has confirmed it yet. If you try it, please say how it went in
@@ -104,7 +104,10 @@ Your token stays in `gh`; this project never reads it.
    npm run preview     # http://localhost:4173
    ```
 
-   ![collect and build in a terminal](docs/img/step-local-build.webp)
+   ![collect and build in a terminal, public-only, on an account with real 2026 activity](docs/img/step-local-build.webp)
+
+   A real public-only run on the author's own account, trimmed where marked. Every line
+   is explained in METHODS.md.
 
 4. **Publish the built folder.** Only `dist/` leaves your machine. With Cloudflare
    Pages (free, works with private repos):
@@ -115,6 +118,10 @@ Your token stays in `gh`; this project never reads it.
    npm run deploy -- --prod --project my-wrapped
    ```
 
+   If Wrangler offers to move the new project to Cloudflare Workers, add `--force` to
+   the `create` command once to keep a classic Pages project (it's a hidden flag, so
+   `--help` doesn't list it). DEPLOY.md says the same.
+
    [DEPLOY.md](DEPLOY.md) has the details, Vercel, and link previews.
 
 In redact mode, private repos count toward every total and appear only as redaction
@@ -123,9 +130,10 @@ bars, unless you give one a name of your choosing in `content/privacy.local.yaml
 
 ## Privacy, in plain words
 
-- **Public-only is the default.** Out of the box, only public repos and your public
-  contribution calendar are read. Nothing private is fetched, so nothing private can
-  leak.
+- **Public-only is the default.** Only your contributions to public repos count. On your
+  own machine `gh` is logged in as you, so GitHub's answer includes your private
+  contributions too: collect drops them before anything is written to disk, and the
+  totals and calendar are rebuilt from public repos alone (see METHODS.md).
 - **Private repos never show by name** unless you choose a name for one yourself. In
   redact mode they count toward totals and show up as black bars.
 - **The coding clock is off by default**, because it shows the hours you work and sleep.
@@ -139,11 +147,19 @@ bars, unless you give one a name of your choosing in `content/privacy.local.yaml
   repo name or commit message. The published artifact is the built site and nothing else.
 - **The site itself is static:** no analytics, no cookies, no third-party requests, a
   strict Content Security Policy, and `noindex` by default (link previews still work).
+  The only thing it stores is which card you were on, in your browser's local storage,
+  so a reload resumes where you left off.
+- **Only one step ever holds a token.** In GitHub Actions the Collect step gets it; the
+  Build step (Vite, Playwright, every dependency) runs without one and refuses to run if
+  it can see one. Dependencies install with `--ignore-scripts`, and every action is
+  pinned to a full commit SHA.
 - **Every slide can be turned off** in `disabledSlides`. Slides you haven't written
   content for hide on their own.
 
 Your repo copy is yours: if it's public, so are your config and `content/` files. Keep
-anything you wouldn't post out of them.
+anything you wouldn't post out of them. In a public copy, turn on **Settings** >
+**Advanced Security** > **Secret Protection** and **Push protection** (free on public
+repos), so a token pasted into a file by mistake is caught before it lands.
 
 ## Make it yours
 

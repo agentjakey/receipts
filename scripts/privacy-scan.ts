@@ -28,7 +28,12 @@ function denyFor(fixture: boolean): DenyEntry[] {
   });
 }
 
-const deny = [...denyFor(true), ...(fs.existsSync(path.join(config.paths.raw, 'repos-all.json')) ? denyFor(false) : [])];
+// Two sources: the demo fixture's planted private names (always, so demo data can never
+// ship by mistake) and whatever your own data hides (private repos, their owners, commit
+// SHAs and messages, README titles), present once collect has run.
+const demoDeny = denyFor(true);
+const ownDeny = fs.existsSync(path.join(config.paths.raw, 'repos-all.json')) ? denyFor(false) : [];
+const deny = [...demoDeny, ...ownDeny];
 
 let files: string[];
 if (dirArg) files = walk(dirArg);
@@ -46,4 +51,4 @@ if (findings.length) {
   if (findings.length > 40) console.error(`    ... and ${findings.length - 40} more`);
   process.exit(1);
 }
-console.log(`privacy scan ok: ${files.length} files, ${deny.length} denylist entries`);
+console.log(`privacy scan ok: ${files.length} files checked against ${ownDeny.length} hidden strings from your data and ${demoDeny.length} planted in the demo data`);

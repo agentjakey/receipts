@@ -20,8 +20,11 @@ from `wrapped.config.ts`. Days are bucketed in that timezone. Weeks start on Sun
 ## Contributions, active days, streak
 GitHub's `contributionsCollection` for the window: the sum of the contribution calendar.
 With your own token (redact mode) that includes your private contributions, as numbers
-only. In public-only mode it's the calendar anyone sees on your profile: private
-contributions are in it only if your profile is set to show them, again as a count.
+only. In public-only mode only contributions to public repos count: private repos are
+dropped from every list, the totals are summed again from public repos, and each
+calendar day is rebuilt from the per-day contributions to public repos, keyed in your
+timezone. (With nothing dropped, that rebuild matches GitHub's calendar day for day.)
+This holds when your token can see private repos too, as it does after `gh auth login`.
 Per day = total / days in the window, floored to one decimal. Active days are days with
 at least one contribution; the longest streak is the longest run of consecutive active days.
 
@@ -96,9 +99,32 @@ The receipt repeats numbers from the slides above, nothing new. Its barcode is
 decorative: drawn from a fixed seed, it encodes nothing. The share cards are rendered at
 build time from the same public snapshot as the site.
 
+## The demo user
+Dee Demo is made up. The demo's numbers come from a generator (`scripts/fixture.ts`) that
+writes a synthetic raw cache, so every stamp on the demo reads "Synthetic demo data" and
+so does every source note in `?debug=1`. The demo shows every slide, including the coding
+clock, which is off by default in your own copy.
+
+## Privacy scan
+Every build ends with `npm run scan:privacy`. It prints, for example, "153 files checked
+against 12 hidden strings from your data and 514 planted in the demo data":
+
+- **Hidden strings from your data**: built from your raw cache after collect. Names of
+  repos that can't be named on screen (private repos, and repos owned by someone else
+  unless that owner is in `showOwners`), their owners, README titles, and the SHAs and messages
+  of their commits, plus anything under `deny:` in your privacy files.
+- **Planted in the demo data**: the demo generator plants fake private repo names,
+  SHAs and commit messages. They're always on the list, so demo data can't ship in your
+  site by mistake (and the demo can't leak its own "private" repos).
+
+The scan fails the build if any of them appears in `dist/` or in any file git tracks,
+including normalized forms (case, spacing and punctuation removed).
+
 ## Privacy modes
-- `public-only` (default): only public data is read. No private repo appears in any
-  form, and repo counts cover public repos only. Words you write by hand in `content/`
+- `public-only` (default): only public data is kept. GitHub includes your private
+  contributions when the token is yours; collect drops them before writing anything to
+  `data/raw/`, and the run log says how many private repos it left out. No private repo
+  appears in any form, and repo counts cover public repos only. Words you write by hand in `content/`
   are yours to edit and are not filtered by mode.
 - `redact` (needs your own token): private repos count in every total; on screen they are approved
   aliases without links, or redaction bars.

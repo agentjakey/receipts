@@ -93,7 +93,7 @@ const ClockGrid = memo(function ClockGrid({ grid, peak }: { grid: number[][]; pe
     </svg>
   );
 });
-export function Clock({ d, reduced }: P & { d: Model['clock'] }) {
+export function Clock({ d, reduced }: P & { d: NN<Model['clock']> }) {
   const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   return (
     <Page title={d.title} stamps={d.stamps} reduced={reduced}>
@@ -106,7 +106,10 @@ export function Clock({ d, reduced }: P & { d: Model['clock'] }) {
       </Reveal>
       <Reveal i={3} reduced={reduced} className="mt-[6cqw]"><Lede>{d.line}</Lede></Reveal>
       {d.median && <Reveal i={4} reduced={reduced} className="mt-[4cqw]"><p className="fn-note">{d.median}</p></Reveal>}
-      <Reveal i={5} reduced={reduced} className="mt-auto pt-[4cqw]"><p className="fn-caption">{d.coverage}</p></Reveal>
+      <Reveal i={5} reduced={reduced} className="mt-auto pt-[4cqw]">
+        <p className="fn-caption">{d.coverage}</p>
+        {d.note && <p className="fn-caption mt-[2cqw] font-bold">{d.note}</p>}
+      </Reveal>
     </Page>
   );
 }

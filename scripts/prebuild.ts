@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import config from '../wrapped.config.ts';
 import { fail } from './lib/common.ts';
+import { assertNoToken } from './lib/no-token.ts';
+
+assertNoToken('prebuild');
 
 if (fs.existsSync(path.join(config.paths.raw, 'meta.json'))) {
   for (const s of ['derive', 'publish']) execFileSync(process.execPath, ['--import', 'tsx', `scripts/${s}.ts`], { stdio: 'inherit' });

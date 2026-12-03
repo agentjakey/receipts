@@ -7,6 +7,9 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { fail } from './lib/common.ts';
+import { assertNoToken } from './lib/no-token.ts';
+
+assertNoToken('share cards');
 
 const MODE = process.argv.includes('--fixture') ? 'demo' : 'production';
 const SIZES = { story: [1080, 1920], square: [1080, 1350], og: [1200, 627] } as const;
