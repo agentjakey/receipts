@@ -148,6 +148,10 @@ test('debug overlay lists sources and stamps, private names never render', async
   await openAt(page, 'languages', '?debug=1');
   await expect(page.locator('.wr-debug')).toContainText('Synthetic demo data');
   await expect(page.locator('.wr-debug')).not.toContainText('GitHub API');
+  // A slide with several sources shows the demo label once.
+  await openAt(page, 'albums', '?debug=1');
+  await expect(page.locator('.wr-debug')).toContainText('stamps: Synthetic demo data');
+  await expect(page.locator('.wr-debug')).not.toContainText('Synthetic demo data | Synthetic demo data');
   const html = await page.content();
   for (const bad of ['zephyr', 'acme-internal', 'pal-account', 'Planted Client']) expect(html.toLowerCase()).not.toContain(bad.toLowerCase());
 });

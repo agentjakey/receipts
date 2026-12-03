@@ -17,7 +17,8 @@ export function buildSlides(s: Snapshot, content: Content, disabled: string[] = 
   const m = buildModel(s, content);
   const out: (Def | null)[] = [];
   const add = <T extends { stamps: string[]; sources: SlideDef['sources'] } | null>(d: T, def: (d: NonNullable<T>) => Def) => {
-    out.push(d ? { stamps: d.stamps, sources: d.sources, ...def(d as NonNullable<T>) } : null);
+    // Deduped: the demo labels every source "Synthetic demo data".
+    out.push(d ? { stamps: [...new Set(d.stamps)], sources: d.sources, ...def(d as NonNullable<T>) } : null);
   };
   const topSr = m.top.repos.map((r, i) => `${i + 1}, ${r.redacted ? 'a redacted private repo' : r.label}, ${num(r.commits)} commits`).join('; ');
 
