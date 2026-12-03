@@ -41,9 +41,11 @@ if (phase === 'collect') {
   const env: NodeJS.ProcessEnv = { ...process.env, CI: 'true' };
   for (const k of TOKEN_VARS) delete env[k];
   step(placeholder ? 'demo build' : 'build', ['run', placeholder ? 'build:demo' : 'build'], env);
+  // GitHub Pages ignores host header files (the CSP ships as a meta tag), so leave them out.
+  for (const f of ['_headers', 'vercel.json']) fs.rmSync(path.join('dist', f), { force: true });
   // The Pages artifact is the built site only. Belt and braces: no data file in it.
   const bad: string[] = [];
-  const walk = (d: string) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.(ya?ml|xml|map)$/.test(f.name) || (f.name.endsWith('.json') && f.name !== 'vercel.json')) bad.push(p); } };
+  const walk = (d: string) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.(ya?ml|xml|map)$/.test(f.name) || f.name.endsWith('.json')) bad.push(p); } };
   walk('dist');
   if (bad.length) { console.log(`x dist/ holds ${bad.length} data or source map file(s); refusing to publish.`); process.exit(1); }
   console.log('ok dist/ is the built site only, and the build saw no token');
