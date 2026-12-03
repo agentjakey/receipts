@@ -48,9 +48,9 @@ There are two ways to make your own. Pick one.
 
 4. **Watch it build.** That commit starts the **Build and deploy** workflow (the
    **Actions** tab shows it; you can also start it by hand there with **Run workflow**).
-   It takes about four minutes, longer for very active accounts. If it stops at *GitHub Pages is off*, do step 2 and
-   run it again. To check a build without publishing, run it by hand and untick
-   *Publish to GitHub Pages*.
+   It takes about four minutes, longer for very active accounts. If it stops at
+   *GitHub Pages is off*, do step 2 and run it again. To check a build without
+   publishing, run it by hand and untick *Publish to GitHub Pages*.
 
    ![A finished Build and deploy run](docs/img/step-4-actions-run.webp)
 
@@ -142,7 +142,8 @@ bars, unless you give one a name of your choosing in `content/privacy.local.yaml
 - **Your raw data stays put.** Everything fetched lands in `data/raw/`, which is
   gitignored. The site only reads `data/public/snapshot.json`, built through an allowlist.
 - **Every build ends with a privacy scan** that fails if a private repo name, owner,
-  commit message, SHA, README title or email shows up in the output.
+  commit message, SHA, README title or email shows up in the output, or a source map,
+  a path from your machine or a path to your data files.
 - **Public logs stay boring.** In GitHub Actions, collect prints counts only, never a
   repo name or commit message. The published artifact is the built site and nothing else.
 - **The site itself is static:** no analytics, no cookies, no third-party requests, a
