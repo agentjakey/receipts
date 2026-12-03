@@ -114,7 +114,7 @@ const snapshot = {
     substack: 'Public RSS feed (dates, titles, links, word counts). Read minutes are Substack labels typed in by hand.',
     subscribers: 'Substack dashboard, typed in by hand.',
     workGithub: 'Self-reported. Never fetched.',
-    shelf: 'Titles and authors from your bookshelf list (a partial shelf). Work links and page counts from the Open Library search API (number_of_pages_median), cached at collect time. Stories and books without a count stay out of the page total.',
+    shelf: 'Titles and authors typed in by hand (a partial shelf). Work links and page counts from the Open Library search API (number_of_pages_median), cached at collect time. Stories and books without a count stay out of the page total.',
   },
 };
 
