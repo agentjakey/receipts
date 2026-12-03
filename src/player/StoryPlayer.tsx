@@ -1,5 +1,5 @@
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import config from '../../wrapped.config.ts';
+import config from '../lib/client-config.ts';
 import { store, useReducedMotion } from './hooks.ts';
 import type { SlideDef } from './types.ts';
 

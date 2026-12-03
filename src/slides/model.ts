@@ -2,7 +2,7 @@
 // notes. Components only decide how it looks. Every number on screen comes from here,
 // and every one of them has a SourceNote (shown by ?debug=1).
 import type { Snapshot, PublicRepoRef } from '../data/schema.ts';
-import config from '../../wrapped.config.ts';
+import config from '../lib/client-config.ts';
 import type { Card, Content, Photo } from '../lib/content.ts';
 import { dayLabel, fill, floorTo, hourLabel, monthName, monthShort, num, pct, type Vars } from '../lib/format.ts';
 import type { SourceNote } from '../player/types.ts';

@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import snapshot from '@snapshot';
 import content from '@content';
-import config from '../wrapped.config.ts';
+import config from './lib/client-config.ts';
 import { StoryPlayer } from './player/StoryPlayer.tsx';
 import { buildSlides } from './slides/build.tsx';
 import './styles.css';

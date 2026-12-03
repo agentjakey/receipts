@@ -117,6 +117,8 @@ export default defineConfig(({ mode }) => {
       __HAS_AUDIO__: JSON.stringify(fs.existsSync('public/audio/loop.mp3')),
       __DEMO__: JSON.stringify(demo),
       __SITE_URL__: JSON.stringify(SITE_URL),
+      // Only what the browser needs: no file paths or fixture setup in the bundle.
+      __CLIENT_CONFIG__: JSON.stringify({ disabledSlides: config.disabledSlides, durationsMs: config.durationsMs, defaultDurationMs: config.defaultDurationMs, bookLinks: config.bookLinks, makeYourOwn: config.makeYourOwn }),
     },
     // No data: URLs: every asset ships as a file so the CSP can stay 'self' only.
     build: { target: 'es2022', sourcemap: false, assetsInlineLimit: 0 },
